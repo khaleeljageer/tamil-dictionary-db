@@ -1,0 +1,113 @@
+name: Release
+
+# Creates a draft release. A maintainer must publish it by hand.
+on:
+  schedule:
+    - cron: "17 6 5,12,19 * *"
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Build again even if this dump already has a release
+        type: boolean
+        default: false
+      accept_changes:
+        description: Accept changes - allow large differences from the last release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      GH_REPO: ${{ github.repository }}
+      TDDB_USER_AGENT: ${{ vars.TDDB_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: uv sync --locked --no-dev --python 3.12
+
+      - name: Find the latest dump
+        run: |
+          uv run --no-sync tamil-dictionary-db discover > snapshot.json
+          echo "DATE=$(jq -er .date snapshot.json)" >> "$GITHUB_ENV"
+          echo "DUMP=data/cache/$(jq -er '.date + "/" + .filename' snapshot.json)" >> "$GITHUB_ENV"
+
+      - name: Choose the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          # Drafts are listed too, so a waiting draft is not built twice.
+          gh api --paginate "repos/$GH_REPO/releases" --jq '.[].tag_name' > tags.txt
+          last=$(sed -n "s/^$DATE-r\([0-9][0-9]*\)$/\1/p" tags.txt | sort -n | tail -n 1)
+          if [ -n "$last" ] && [ "$REBUILD" != "true" ]; then
+            echo "Dump $DATE already has release $DATE-r$last." >> "$GITHUB_STEP_SUMMARY"
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "REVISION=$(( ${last:-0} + 1 ))" >> "$GITHUB_ENV"
+          echo "needed=true" >> "$GITHUB_OUTPUT"
+          previous=$(gh release list --exclude-drafts --limit 100 --json tagName \
+            --jq '[.[].tagName | select(test("^[0-9]{8}-r[0-9]+$"))][0] // ""')
+          if [ -n "$previous" ]; then
+            gh release download "$previous" --pattern manifest.json --dir previous
+          fi
+
+      - name: Download the dump
+        if: steps.version.outputs.needed == 'true'
+        run: uv run --no-sync tamil-dictionary-db fetch --date "$DATE" --cache data/cache
+
+      - name: Build
+        if: steps.version.outputs.needed == 'true'
+        run: uv run --no-sync tamil-dictionary-db build --dump "$DUMP" --out data/build
+
+      - name: Package
+        if: steps.version.outputs.needed == 'true'
+        env:
+          ACCEPT: ${{ inputs.accept_changes }}
+        run: |
+          options=()
+          if [ -f previous/manifest.json ]; then options+=(--previous previous/manifest.json); fi
+          if [ "$ACCEPT" = "true" ]; then options+=(--accept-changes); fi
+          uv run --no-sync tamil-dictionary-db package --input data/build --dump "$DUMP" \
+            --out dist --revision "$REVISION" --commit "$GITHUB_SHA" "${options[@]}"
+
+      - name: Keep reports
+        if: always() && steps.version.outputs.needed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            data/build/report.json
+            data/build/skipped.csv
+            data/build/review.csv
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Create the draft release
+        if: steps.version.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$DATE-r$REVISION"
+          gh release create "$tag" dist/* --draft --target "$GITHUB_SHA" \
+            --title "Tamil dictionary $tag" --notes-file dist/DATA_CARD.md
+          gh release download "$tag" --dir uploaded
+          (cd uploaded && sha256sum --check SHA256SUMS)
+          echo "Draft $tag is ready. Review it on the Releases page, then publish it." >> "$GITHUB_STEP_SUMMARY"

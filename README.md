@@ -14,7 +14,7 @@ Each word has whatever its Wiktionary page provides; missing parts are left out:
 `source_url` links to the exact page revision. In SQLite, look words up in the `dictionary` table by
 `word` (Unicode NFC). List fields hold one item per line there, and arrays in JSONL.
 
-Status: the local build works. Automated releases are not set up yet.
+Status: no public release yet.
 
     uv sync
     uv run tamil-dictionary-db discover
@@ -25,6 +25,17 @@ Status: the local build works. Automated releases are not set up yet.
 `review.csv` (about 50 entries to check by hand). Rebuilding overwrites them. `inventory` reports the page
 layouts in a dump. See `docs/` for the design and decisions.
 
-Set `TDDB_USER_AGENT` to identify your client to Wikimedia when downloading.
+## Releases
+
+The Release workflow runs on the 5th, 12th and 19th of each month, or by hand from the Actions tab. If
+there is a new dump, it builds, checks and packages it, then creates a **draft** release. Nothing is
+public until a maintainer opens the draft and publishes it. Versions look like `20261201-r1`: the dump
+date and a rebuild number.
+
+A build that loses over 5% or gains over 10% in any main count is blocked. If the change is
+intended, run the workflow by hand with "accept changes" ticked.
+
+Set `TDDB_USER_AGENT` to identify your client to Wikimedia when downloading. In GitHub,
+set it as a repository variable.
 
 Code: Apache-2.0. Wiktionary text, including `tests/fixtures/pages.xml`: CC BY-SA 4.0.

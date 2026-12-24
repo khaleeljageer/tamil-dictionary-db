@@ -31,7 +31,7 @@ class Snapshot:
 
 
 def _open(url: str, attempts: int = 4) -> Any:
-    agent = os.environ.get("TDDB_USER_AGENT", "dump-fetcher/0.1")
+    agent = os.environ.get("TDDB_USER_AGENT") or "dump-fetcher/0.1"
     request = urllib.request.Request(url, headers={"User-Agent": agent})
     for attempt in range(attempts):
         try:

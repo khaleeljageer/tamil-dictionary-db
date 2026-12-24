@@ -21,4 +21,9 @@ These amend the v1.0 design.
 11. Examples, other languages, etymology and redirects are not included in v1.
 12. A check of about 50 entries replaces the 500-page annotated sample.
 
+## Releases (replaces decision 3)
+
+13. The workflow only creates draft releases, and a maintainer publishes them. Automatic publishing can
+    be reconsidered after two or three releases.
+
 Open: the licensing review of imported dictionary text.
