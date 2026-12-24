@@ -13,4 +13,12 @@ These amend the v1.0 design.
 7. Translations attach to the entry, not the sense, in v1.
 8. Each release archives its source dump, because Wikimedia removes old ones.
 
-Open: who reviews the sample, and the licensing review of imported dictionary text.
+## Simplified format (replaces decision 2 and the seven-table schema)
+
+9. One flat record per word: part of speech, பொருள், விளக்கம், English, source link. Parts the page
+   lacks are left out. A word is included if it has at least one of பொருள், விளக்கம் or English.
+10. SQLite has one `dictionary` table and a small `metadata` table. JSONL holds the same data.
+11. Examples, other languages, etymology and redirects are not included in v1.
+12. A check of about 50 entries replaces the 500-page annotated sample.
+
+Open: the licensing review of imported dictionary text.

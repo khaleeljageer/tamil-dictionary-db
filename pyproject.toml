@@ -5,7 +5,9 @@ description = "Builds reusable Tamil dictionary datasets from Tamil Wiktionary d
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
-dependencies = ["lxml>=5.3", "mwparserfromhell>=0.6.6"]
+dependencies = [
+    "lxml>=5.3",
+]
 
 [project.scripts]
 tamil-dictionary-db = "tamil_dictionary_db.cli:main"

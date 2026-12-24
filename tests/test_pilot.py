@@ -1,5 +1,4 @@
 import bz2
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -76,10 +75,8 @@ def test_malformed_xml_fails(tmp_path):
 def test_inventory_is_repeatable(tmp_path):
     for name in ("a", "b"):
         assert main(["inventory", "--dump", str(FIXTURE), "--out", str(tmp_path / name)]) == 0
-    for file in ("inventory.json", "review-sample.csv"):
-        assert (tmp_path / "a" / file).read_bytes() == (tmp_path / "b" / file).read_bytes()
-    with (tmp_path / "a" / "review-sample.csv").open(encoding="utf-8-sig") as f:
-        assert len({row["page_id"] for row in csv.DictReader(f)}) == 9
+    a, b = (tmp_path / name / "inventory.json" for name in ("a", "b"))
+    assert a.read_bytes() == b.read_bytes()
     report = json.loads((tmp_path / "a" / "inventory.json").read_text("utf-8"))
     assert report["main_namespace"] == {
         "redirects": 2, "no_tamil_evidence": 1, "tamil_candidates": 9,
