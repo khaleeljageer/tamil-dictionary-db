@@ -36,12 +36,14 @@ def test_package(built, tmp_path):
     names = {p.name for p in (tmp_path / "a").iterdir()}
     assert names == {
         "tamil-dictionary.sqlite.gz", "tamil-dictionary.jsonl.gz", "manifest.json", "SHA256SUMS",
-        "DATA_CARD.md", "quality-report.json", dump.name,
+        "DATA_CARD.md", "quality-report.json",
     }  # fmt: skip
     for name in names:
         assert (tmp_path / "a" / name).read_bytes() == (tmp_path / "b" / name).read_bytes()
     manifest = json.loads((tmp_path / "a/manifest.json").read_text("utf-8"))
     assert manifest["dataset_version"] == "20261201-r2"
+    assert manifest["source"]["dump_url"].endswith(f"/tawiktionary/20261201/{dump.name}")
+    assert manifest["source"]["dump_sha256"] == hashlib.sha256(dump.read_bytes()).hexdigest()
     for item in manifest["files"]:
         data = (tmp_path / "a" / item["name"]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == item["sha256"]

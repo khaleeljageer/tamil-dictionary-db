@@ -9,6 +9,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from .acquire import BASE, WIKI
 from .build import SCHEMA_VERSION, ValidationError, validate
 
 MAX_DROP, MAX_RISE = 0.05, 0.10
@@ -90,7 +91,6 @@ def package(
             "uncompressed_size": source.stat().st_size,
             "uncompressed_sha256": _sha256(source),
         })  # fmt: skip
-    shutil.copyfile(dump, out / dump.name)
     shutil.copyfile(build_dir / "report.json", out / "quality-report.json")
     counts = {k: report[k] for k in ("words", "words_with", "items", "words_by_layout")}
     manifest = {
@@ -104,6 +104,7 @@ def package(
             "wiki": metadata["source"],
             "dump_date": metadata["dump_date"],
             "dump_file": dump.name,
+            "dump_url": f"{BASE}/{WIKI}/{metadata['dump_date']}/{dump.name}",
             "dump_size": dump.stat().st_size,
             "dump_sha256": metadata["dump_sha256"],
         },
@@ -150,8 +151,14 @@ snapshot {source["dump_date"]}.
 
 - `tamil-dictionary.sqlite.gz`: look words up by `word` in the `dictionary` table.
 - `tamil-dictionary.jsonl.gz`: the same records, one JSON object per line.
-- `{source["dump_file"]}`: the Wikimedia dump the data was built from.
 - `manifest.json`, `quality-report.json`, `SHA256SUMS`: versions, counts and checksums.
+
+## Source dump
+
+[{source["dump_file"]}]({source["dump_url"]})
+SHA-256: `{source["dump_sha256"]}`
+
+Wikimedia removes old dumps after some months, so this link will stop working.
 
 ## Limitations
 
@@ -159,6 +166,14 @@ snapshot {source["dump_date"]}.
 - Inflected forms and redirects are not included, so look up the dictionary form of a word.
 - English translations belong to the word, not to a particular meaning.
 - Pages whose layout was not recognized are left out.
+- Words credited to a Siddha medical dictionary, to websites or to modern glossaries are left out,
+  because permission to reuse that text is not confirmed.
+
+## Sources credited by Tamil Wiktionary
+
+Besides its contributors' own work, pages credit the Tamil Lexicon (University of Madras),
+Kathiraiver Pillai's dictionary, word lists donated by the Tamil Virtual Academy, nikandus, and
+Tamil Nadu school textbooks.
 
 ## Licence and attribution
 

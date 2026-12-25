@@ -12,3 +12,5 @@ The sample is too small to show rare errors. The review covers copying from the 
 wiki itself is right.
 
 Numbered lists written on one line ("a, 2) b") were split into separate items after this review.
+
+Eight of the 49 reviewed words were later held back for licensing reasons (see `sources.md`).

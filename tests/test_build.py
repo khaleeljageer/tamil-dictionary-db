@@ -117,7 +117,11 @@ def test_build_outputs(tmp_path):
     for file in files:
         assert (tmp_path / "a" / file).read_bytes() == (tmp_path / "b" / file).read_bytes()
     lines = (tmp_path / "a/tamil-dictionary.jsonl").read_text("utf-8").splitlines()
-    assert len(lines) == 9
+    assert len(lines) == 7
+    skipped = (tmp_path / "a/skipped.csv").read_text("utf-8-sig")
+    assert "held back: Siddha medical dictionary,அண்டத்தாங்கம்" in skipped
+    assert skipped.count("held back") == 2
+    assert not any(json.loads(line)["word"] == "அண்டத்தாங்கம்" for line in lines)
     assert all("tree" != json.loads(line)["word"] for line in lines)
     db = sqlite3.connect(tmp_path / "a/tamil-dictionary.sqlite")
     english, explanation = db.execute(

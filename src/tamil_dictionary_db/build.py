@@ -14,6 +14,7 @@ from typing import Any
 
 from .extractor import TAMIL, extract
 from .layout import language_evidence, layout
+from .sources import restricted_source
 from .xml_reader import read_pages
 
 SCHEMA_VERSION = 1
@@ -66,6 +67,9 @@ def build(dump: Path, out: Path) -> dict[str, Any]:
         record = extract(word, page.text, unknown)
         if not record.usable:
             skipped.append(("nothing to show", page.title, page.page_id))
+            continue
+        if source := restricted_source(word, page.text):
+            skipped.append((f"held back: {source}", page.title, page.page_id))
             continue
         row: Row = {"word": word}
         row |= {name: values for name in LISTS if (values := getattr(record, name))}

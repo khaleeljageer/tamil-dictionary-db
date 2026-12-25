@@ -11,7 +11,7 @@ These amend the v1.0 design.
    disk-backed staging: the file is about 40 MB.
 6. A Tamil language marker is not required. Weaker evidence is accepted and recorded.
 7. Translations attach to the entry, not the sense, in v1.
-8. Each release archives its source dump, because Wikimedia removes old ones.
+8. (Replaced by 15.) Each release archives its source dump, because Wikimedia removes old ones.
 
 ## Simplified format (replaces decision 2 and the seven-table schema)
 
@@ -25,5 +25,9 @@ These amend the v1.0 design.
 
 13. The workflow only creates draft releases, and a maintainer publishes them. Automatic publishing can
     be reconsidered after two or three releases.
+14. Words credited to a Siddha medical dictionary, websites or modern glossaries are left out. See
+    `sources.md`.
+15. Releases link to the source dump and give its checksum, but do not attach it, because it contains
+    the held-back text. Maintainers keep their own copy to repeat old builds.
 
-Open: the licensing review of imported dictionary text.
+Open: the two questions to the Tamil Wiktionary community in `sources.md`.
