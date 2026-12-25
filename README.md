@@ -23,7 +23,7 @@ Status: no public release yet.
 
 `build` also writes `report.json` (counts), `skipped.csv` (what was left out and why) and
 `review.csv` (about 50 entries to check by hand). Rebuilding overwrites them. `inventory` reports the page
-layouts in a dump. See `docs/` for the design and decisions.
+layouts in a dump. See `docs/` for the project decisions and text sources.
 
 ## Releases
 

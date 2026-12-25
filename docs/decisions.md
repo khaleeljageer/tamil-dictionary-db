@@ -1,6 +1,7 @@
 # Decisions (24 December 2026)
 
-These amend the v1.0 design.
+Later decisions replace earlier ones where noted. The original v1.0 design document is in the Git
+history.
 
 1. v1 covers Tamil entries only. The schema keeps `language`, so an English pack can follow.
 2. Tamil entries with only a translation are published in JSONL and SQLite, flagged as having
@@ -13,7 +14,7 @@ These amend the v1.0 design.
 7. Translations attach to the entry, not the sense, in v1.
 8. (Replaced by 15.) Each release archives its source dump, because Wikimedia removes old ones.
 
-## Simplified format (replaces decision 2 and the seven-table schema)
+## Simplified format (replaces decision 2 and the original seven-table design)
 
 9. One flat record per word: part of speech, பொருள், விளக்கம், English, source link. Parts the page
    lacks are left out. A word is included if it has at least one of பொருள், விளக்கம் or English.
